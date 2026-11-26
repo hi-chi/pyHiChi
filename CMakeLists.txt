@@ -8,7 +8,8 @@ option(USE_OMP ON)
 
 project(hiChi)
 
-include(cmake/patch_libstdcxx_noexcept.cmake)
+# patch for gcc-9
+include(cmake/patch_libstdcxx.cmake)
 
 add_compile_options(
 	"$<$<AND:$<COMPILE_LANG_AND_ID:C,IntelLLVM>,$<PLATFORM_ID:Windows>>:/fp:precise>"
