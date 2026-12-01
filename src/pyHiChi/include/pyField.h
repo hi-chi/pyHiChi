@@ -44,6 +44,8 @@ namespace pfc
     class pyFieldBase {
     public:
 
+        virtual ~pyFieldBase() {}
+
         virtual FP getEx(const FP3& coords) const = 0;
         virtual FP getEy(const FP3& coords) const = 0;
         virtual FP getEz(const FP3& coords) const = 0;
@@ -79,7 +81,7 @@ namespace pfc
             CoordinateEnum axis, FP minCoord, FP maxCoord, size_t size,
             FP(pyFieldBase::*getFieldValue)(const FP3&) const)
         {
-            py::array_t<FP> res({ size });
+            py::array_t<FP> res{ size };
             auto accRes = res.mutable_unchecked<1>();
             FP step = (maxCoord - minCoord) / (FP)size;
             OMP_FOR()

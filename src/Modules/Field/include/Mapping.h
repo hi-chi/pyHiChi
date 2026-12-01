@@ -10,6 +10,8 @@ namespace pfc {
 
     public:
 
+        virtual ~Mapping() {}
+
         virtual FP3 getDirectCoords(const FP3& coords, FP time = 0.0, bool* status = 0) {
             setOkStatus(status);
             return coords;
