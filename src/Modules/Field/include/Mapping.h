@@ -228,7 +228,6 @@ namespace pfc {
 
         FP3 getDirectCoords(const FP3& coords, FP time = 0.0, bool* status = 0) override {
             FP ct = constants::c*time;
-            FP r = coords.norm();
 
             FP3 directCoords = coords;
             if (ifCut) this->setFailStatus(status);

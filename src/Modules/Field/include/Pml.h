@@ -281,7 +281,6 @@ namespace pfc {
     inline void PmlSpectral<TGrid>::updateE()
     {
         const int size = this->splitGrid->getNumPmlNodes();
-        const FP cdt = constants::c * this->dt;
 
         OMP_FOR()
         for (int idx = 0; idx < size; ++idx)
