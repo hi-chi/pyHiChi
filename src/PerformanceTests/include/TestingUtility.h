@@ -72,12 +72,6 @@ public:
     virtual void SetUp(const ::benchmark::State& st)
     {
         BaseFixture::SetUp(st);
-
-        ParticleInfo::typesVector = { { constants::electronMass, constants::electronCharge },
-        { constants::electronMass, -constants::electronCharge },
-        { constants::protonMass, -constants::electronCharge } };
-        ParticleInfo::types = &ParticleInfo::typesVector[0];
-        ParticleInfo::numTypes = sizeParticleTypes;
     }
 
     // Helper function to unify initialization of positions for 1d, 2d and 3d

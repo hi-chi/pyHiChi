@@ -27,9 +27,12 @@ namespace pfc {
     };
     namespace ParticleInfo
     {
-        extern std::vector<ParticleType> typesVector;
-        extern const ParticleType* types;
-        extern short numTypes;
+        static const std::vector<ParticleType> types = {
+            { constants::electronMass, constants::electronCharge },   //electron
+            { constants::electronMass, -constants::electronCharge },  //positron
+            { constants::protonMass, -constants::electronCharge },    //proton
+            { constants::electronMass, 0.0 }                          //photon
+        };
     };
 
     template<Dimension dimension>
