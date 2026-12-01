@@ -1,5 +1,4 @@
 #pragma once
-#include <omp.h>
 #include "ScalarField.h"
 #include "Grid.h"
 #include "SpectralGrid.h"
