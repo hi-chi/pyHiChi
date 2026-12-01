@@ -9,14 +9,14 @@
 using namespace pfc;
 
 typedef ::testing::Types<
-    ParticleArray<One, ParticleRepresentation_AoS>::Type,
-    ParticleArray<Two, ParticleRepresentation_AoS>::Type,
-    ParticleArray<Three, ParticleRepresentation_AoS>::Type,
-    ParticleArray<One, ParticleRepresentation_SoA>::Type,
-    ParticleArray<Two, ParticleRepresentation_SoA>::Type,
-    ParticleArray<Three, ParticleRepresentation_SoA>::Type
+    ParticleArray<Dimension::One, ParticleRepresentation_AoS>::Type,
+    ParticleArray<Dimension::Two, ParticleRepresentation_AoS>::Type,
+    ParticleArray<Dimension::Three, ParticleRepresentation_AoS>::Type,
+    ParticleArray<Dimension::One, ParticleRepresentation_SoA>::Type,
+    ParticleArray<Dimension::Two, ParticleRepresentation_SoA>::Type,
+    ParticleArray<Dimension::Three, ParticleRepresentation_SoA>::Type
 > types;
-TYPED_TEST_CASE(ParticleArrayTest, types);
+TYPED_TEST_SUITE(ParticleArrayTest, types);
 
 TYPED_TEST(ParticleArrayTest, EnsembleDefaultConstructor)
 {

@@ -96,7 +96,7 @@ typedef ::testing::Types<
     PSATDGrid,
     PSATDTimeStaggeredGrid
 > typesSaveLoadGridTest;
-TYPED_TEST_CASE(SaveLoadGridTest, typesSaveLoadGridTest);
+TYPED_TEST_SUITE(SaveLoadGridTest, typesSaveLoadGridTest);
 
 TYPED_TEST(SaveLoadGridTest, can_save_and_load_grid)
 {
@@ -202,7 +202,7 @@ typedef ::testing::Types<
 
 #endif
 
-TYPED_TEST_CASE(SaveLoadGridSolverTest, typesSaveLoadGridSolverTest);
+TYPED_TEST_SUITE(SaveLoadGridSolverTest, typesSaveLoadGridSolverTest);
 
 TYPED_TEST(SaveLoadGridSolverTest, can_save_and_load_grid_and_solver)
 {
@@ -488,7 +488,7 @@ typedef ::testing::Types<
 
 #endif
 
-TYPED_TEST_CASE(SaveLoadSolverModulesTest, typesSaveLoadSolverModulesTest);
+TYPED_TEST_SUITE(SaveLoadSolverModulesTest, typesSaveLoadSolverModulesTest);
 
 TYPED_TEST(SaveLoadSolverModulesTest, can_save_and_load_grid_solver_and_modules)
 {
@@ -553,7 +553,7 @@ public:
         this->maxCoords = FP3(1.0, 1.0, 1.0);
 
         this->funcField = std::function<FP(FP, FP, FP, FP)>(
-            [this](FP x, FP y, FP z, FP t)->FP {
+            [](FP x, FP y, FP z, FP t)->FP {
                 // TODO: save/load function
                 //return sin(2 * constants::pi / (this->maxCoords.x - this->minCoords.x)
                 //    * (x - constants::c * t));
@@ -561,7 +561,7 @@ public:
                 return (FP)0.0;
             });
 
-        this->zeroFunc = [this](FP x, FP y, FP z, FP t)->FP {
+        this->zeroFunc = [](FP x, FP y, FP z, FP t)->FP {
             return (FP)0.0;
         };
 

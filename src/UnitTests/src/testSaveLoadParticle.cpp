@@ -30,7 +30,7 @@ public:
 };
 
 typedef ::testing::Types<Particle1d, Particle2d, Particle3d> types;
-TYPED_TEST_CASE(SaveLoadParticle, types);
+TYPED_TEST_SUITE(SaveLoadParticle, types);
 
 TYPED_TEST(SaveLoadParticle, testParticle)
 {
@@ -59,14 +59,14 @@ TYPED_TEST(SaveLoadParticle, testParticle)
 
 
 typedef ::testing::Types<
-    ParticleArray<One, ParticleRepresentation_AoS>::Type,
-    ParticleArray<Two, ParticleRepresentation_AoS>::Type,
-    ParticleArray<Three, ParticleRepresentation_AoS>::Type,
-    ParticleArray<One, ParticleRepresentation_SoA>::Type,
-    ParticleArray<Two, ParticleRepresentation_SoA>::Type,
-    ParticleArray<Three, ParticleRepresentation_SoA>::Type
+    ParticleArray<Dimension::One, ParticleRepresentation_AoS>::Type,
+    ParticleArray<Dimension::Two, ParticleRepresentation_AoS>::Type,
+    ParticleArray<Dimension::Three, ParticleRepresentation_AoS>::Type,
+    ParticleArray<Dimension::One, ParticleRepresentation_SoA>::Type,
+    ParticleArray<Dimension::Two, ParticleRepresentation_SoA>::Type,
+    ParticleArray<Dimension::Three, ParticleRepresentation_SoA>::Type
 > typesArray;
-TYPED_TEST_CASE(ParticleArrayTest, typesArray);
+TYPED_TEST_SUITE(ParticleArrayTest, typesArray);
 
 TYPED_TEST(ParticleArrayTest, testParticlesSaveLoad)
 {
@@ -88,7 +88,7 @@ TYPED_TEST(ParticleArrayTest, testParticlesSaveLoad)
 
 TYPED_TEST(ParticleArrayTest, testParticlesSaveLoadProcessingWrongType)
 {
-    using WrongParticleArrayType = ParticleArrayAoS<One>;
+    using WrongParticleArrayType = ParticleArrayAoS<Dimension::One>;
     using CorrectParticleArrayType = typename ParticleArrayTest<TypeParam>::ParticleArray;
 
     CorrectParticleArrayType particles;
@@ -144,7 +144,7 @@ TYPED_TEST(ParticleArrayTest, testEnsembleSaveLoad)
 
 TYPED_TEST(ParticleArrayTest, testEnsembleSaveLoadProcessingWrongType)
 {
-    using WrongParticleArrayType = ParticleArrayAoS<One>;
+    using WrongParticleArrayType = ParticleArrayAoS<Dimension::One>;
     using CorrectParticleArrayType = typename ParticleArrayTest<TypeParam>::ParticleArray;
 
     Ensemble<CorrectParticleArrayType> particles;

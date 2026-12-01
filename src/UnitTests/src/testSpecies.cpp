@@ -3,26 +3,26 @@
 #include "Species.h"
 
 typedef ::testing::Types<
-    Species<One, Electron, ParticleRepresentation_AoS>,
-    Species<Two, Electron, ParticleRepresentation_AoS>,
-    Species<Three, Electron, ParticleRepresentation_AoS>,
-    Species<One, Positron, ParticleRepresentation_AoS>,
-    Species<Two, Positron, ParticleRepresentation_AoS>,
-    Species<Three, Positron, ParticleRepresentation_AoS>,
-    Species<One, Proton, ParticleRepresentation_AoS>,
-    Species<Two, Proton, ParticleRepresentation_AoS>,
-    Species<Three, Proton, ParticleRepresentation_AoS>,
-    Species<One, Electron, ParticleRepresentation_SoA>,
-    Species<Two, Electron, ParticleRepresentation_SoA>,
-    Species<Three, Electron, ParticleRepresentation_SoA>,
-    Species<One, Positron, ParticleRepresentation_SoA>,
-    Species<Two, Positron, ParticleRepresentation_SoA>,
-    Species<Three, Positron, ParticleRepresentation_SoA>,
-    Species<One, Proton, ParticleRepresentation_SoA>,
-    Species<Two, Proton, ParticleRepresentation_SoA>,
-    Species<Three, Proton, ParticleRepresentation_SoA>
+    Species<Dimension::One, Electron, ParticleRepresentation_AoS>,
+    Species<Dimension::Two, Electron, ParticleRepresentation_AoS>,
+    Species<Dimension::Three, Electron, ParticleRepresentation_AoS>,
+    Species<Dimension::One, Positron, ParticleRepresentation_AoS>,
+    Species<Dimension::Two, Positron, ParticleRepresentation_AoS>,
+    Species<Dimension::Three, Positron, ParticleRepresentation_AoS>,
+    Species<Dimension::One, Proton, ParticleRepresentation_AoS>,
+    Species<Dimension::Two, Proton, ParticleRepresentation_AoS>,
+    Species<Dimension::Three, Proton, ParticleRepresentation_AoS>,
+    Species<Dimension::One, Electron, ParticleRepresentation_SoA>,
+    Species<Dimension::Two, Electron, ParticleRepresentation_SoA>,
+    Species<Dimension::Three, Electron, ParticleRepresentation_SoA>,
+    Species<Dimension::One, Positron, ParticleRepresentation_SoA>,
+    Species<Dimension::Two, Positron, ParticleRepresentation_SoA>,
+    Species<Dimension::Three, Positron, ParticleRepresentation_SoA>,
+    Species<Dimension::One, Proton, ParticleRepresentation_SoA>,
+    Species<Dimension::Two, Proton, ParticleRepresentation_SoA>,
+    Species<Dimension::Three, Proton, ParticleRepresentation_SoA>
 > types;
-TYPED_TEST_CASE(SpeciesTest, types);
+TYPED_TEST_SUITE(SpeciesTest, types);
 
 TYPED_TEST(SpeciesTest, DefaultConstructor)
 {

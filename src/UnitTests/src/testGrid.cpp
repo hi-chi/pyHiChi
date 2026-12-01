@@ -12,7 +12,7 @@ public:
 };
 
 typedef ::testing::Types<YeeGrid, SimpleGrid, PSTDGrid, PSATDGrid, PSATDTimeStaggeredGrid> types;
-TYPED_TEST_CASE(GridTest, types);
+TYPED_TEST_SUITE(GridTest, types);
 
 
 TYPED_TEST(GridTest, InterpolateB)

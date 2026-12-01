@@ -155,7 +155,7 @@ typedef ::testing::Types <
 
 #endif
 
-TYPED_TEST_CASE(PeriodicBoundaryConditionTest, typesPeriodic);
+TYPED_TEST_SUITE(PeriodicBoundaryConditionTest, typesPeriodic);
 
 TYPED_TEST(PeriodicBoundaryConditionTest, PeriodicBoundaryConditionTest)
 {
@@ -231,7 +231,7 @@ typedef ::testing::Types <
     TypeDefinitionsFieldTest<FDTD, 3, CoordinateEnum::z>
 > typesReflect;
 
-TYPED_TEST_CASE(ReflectBoundaryConditionTest, typesReflect);
+TYPED_TEST_SUITE(ReflectBoundaryConditionTest, typesReflect);
 
 TYPED_TEST(ReflectBoundaryConditionTest, MixedPeriodicAndReflectBoundaryConditionTest)
 {
