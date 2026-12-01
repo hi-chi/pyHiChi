@@ -110,8 +110,9 @@ namespace pfc {
 
     template<class SchemeParams>
     inline FieldSolver<SchemeParams>::FieldSolver(typename SchemeParams::GridType* grid, FP dt) :
-        grid(grid), globalTime(0.0), dt(dt), domainIndexBegin(grid->getNumExternalLeftCells()),
-        domainIndexEnd(grid->getNumExternalLeftCells() + grid->numInternalCells)
+        grid(grid), domainIndexBegin(grid->getNumExternalLeftCells()),
+        domainIndexEnd(grid->getNumExternalLeftCells() + grid->numInternalCells),
+        globalTime(0.0), dt(dt)
     {
         this->updateDomainBorders();
     }

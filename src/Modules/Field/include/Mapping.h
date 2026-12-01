@@ -89,8 +89,8 @@ namespace pfc {
             return new PeriodicalMapping(*this);
         }
 
-        FP cMin, cMax, D;
         CoordinateEnum axis = CoordinateEnum::x;
+        FP cMin, cMax, D;
 
     };
 
@@ -207,8 +207,8 @@ namespace pfc {
             return new ScaleMapping(*this);
         }
 
-        FP coef;
         CoordinateEnum axis;
+        FP coef;
 
     };
 

@@ -51,8 +51,8 @@ namespace pfc {
         FieldConfiguration(FP f_number, FP R0, FP wavelength, FP pulselength, FP totalPower,
             FP edgeSmoothingAngle, FP3 polarisation = FP3(0.0, 1.0, 0.0), FP exclusionRadius = 1e-5) :
             f_number(f_number), R0(R0), wavelength(wavelength), pulselength(pulselength),
-            totalPower(totalPower), edgeSmoothingAngle(edgeSmoothingAngle), polarisation(polarisation),
-            exclusionRadius(exclusionRadius), openingAngle(atan(1.0 / (2.0*f_number))),
+            totalPower(totalPower), openingAngle(atan(1.0 / (2.0 * f_number))),
+            edgeSmoothingAngle(edgeSmoothingAngle), polarisation(polarisation), exclusionRadius(exclusionRadius),
             ampl(sqrt(totalPower * 4.0 / (1.0 - cos(openingAngle)) / constants::c))
         {}
 

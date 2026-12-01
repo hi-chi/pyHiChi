@@ -89,7 +89,7 @@ namespace pfc
         // first index is left/right
         // second index is index of edge
         // third index is index of field component
-        std::array<std::array<std::array<FunctionType, 3>, 3>, 2> eFunc, bFunc;
+        std::array<std::array<std::array<FunctionType, 3>, 3>, 2> bFunc, eFunc;
     };
 
     template<class TGrid>
@@ -147,8 +147,8 @@ namespace pfc
         domainIndexBegin(domainIndexBegin), domainIndexEnd(domainIndexEnd),
         leftGeneratorIndex(domainIndexBegin + leftGenIndex),
         rightGeneratorIndex(domainIndexBegin + rightGenIndex),
-        bFunc(bFunc), eFunc(eFunc),
-        isLeftBorderEnabled(isLeftBorderEnabled), isRightBorderEnabled(isRightBorderEnabled)
+        isLeftBorderEnabled(isLeftBorderEnabled), isRightBorderEnabled(isRightBorderEnabled),
+        bFunc(bFunc), eFunc(eFunc)
     {}
 
     template<class TGrid>

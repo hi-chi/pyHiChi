@@ -78,8 +78,9 @@ namespace pfc {
     inline Pml<TGrid>::Pml(TGrid* grid, FP dt,
         Int3 domainIndexBegin, Int3 domainIndexEnd,
         Int3 sizePML, FP nPmlParam, FP r0PmlParam) :
-        grid(grid), dt(dt), sizePML(sizePML),
-        domainIndexBegin(domainIndexBegin), domainIndexEnd(domainIndexEnd)
+        grid(grid), dt(dt),
+        domainIndexBegin(domainIndexBegin), domainIndexEnd(domainIndexEnd),
+        sizePML(sizePML)
     {
         checkGridAndPmlSize(this->grid->globalGridDims);
 

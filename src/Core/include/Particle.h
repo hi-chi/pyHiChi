@@ -243,10 +243,10 @@ namespace pfc {
     private:
 
         PositionTypeProxy position;
-        MomentumTypeProxy p;
         WeightTypeProxy weight;
-        GammaTypeProxy gamma;
         TypeIndexTypeProxy typeIndex;
+        MomentumTypeProxy p;
+        GammaTypeProxy gamma;
     };
 
     typedef ParticleProxy<One> ParticleProxy1d;

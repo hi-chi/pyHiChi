@@ -13,8 +13,8 @@ namespace pfc
 
         FieldBoundaryCondition(TGrid* grid, Int3 leftBorderIndex,
             Int3 rightBorderIndex, CoordinateEnum axis) :
-            grid(grid), axis(axis),
-            leftBorderIndex(leftBorderIndex), rightBorderIndex(rightBorderIndex)
+            grid(grid), leftBorderIndex(leftBorderIndex),
+            rightBorderIndex(rightBorderIndex), axis(axis)
         {}
 
         // constructor for loading
