@@ -12,6 +12,8 @@ PYTHON=
 COMMAND="build"
 CONFIG="Release"
 COMPILER_OPTIONS=""
+COMPILER="auto"  # auto, gcc, clang, intel, env
+NUM_BUILD_THREADS=""
 
 C_COMPILER="gcc"
 CXX_COMPILER="g++"
@@ -22,18 +24,69 @@ command_exists() {
 }
 
 detect_compiler() {
-    if command_exists icx && command_exists icpx; then
-        C_COMPILER="icx"
-        CXX_COMPILER="icpx"
-        LINKER="icpx"
-        echo "Using IntelLLVM Compiler"
-    elif command_exists icc && command_exists icpc; then
-        C_COMPILER="icc"
-        CXX_COMPILER="icpc"
-        LINKER="icpc"
-        echo "Using Intel Compiler Classic"
+    if [[ "$COMPILER" == "auto" ]]; then
+        if command_exists icx && command_exists icpx; then
+            C_COMPILER="icx"
+            CXX_COMPILER="icpx"
+            LINKER="icpx"
+            echo "Using IntelLLVM Compiler"
+        elif command_exists gcc && command_exists g++; then
+            C_COMPILER="gcc"
+            CXX_COMPILER="g++"
+            LINKER="g++"
+            echo "Using GCC Compiler"
+        elif command_exists clang && command_exists clang++; then
+            C_COMPILER="clang"
+            CXX_COMPILER="clang++"
+            LINKER="clang++"
+            echo "Using Clang Compiler"
+        else
+            echo "ERROR: No suitable compiler found (clang, gcc, or icx)." >&2
+            exit 1
+        fi
+    elif [[ "$COMPILER" == "env" ]]; then
+        if [[ -z "$CC" || -z "$CXX" ]]; then
+            echo "ERROR: --compiler=env requested but CC or CXX is not set in the environment." >&2
+            exit 1
+        fi   
+        [[ -n "$CXX" ]] && CXX_COMPILER="$CXX"
+        [[ -n "$CC"  ]] && C_COMPILER="$CC"
+        [[ -n "$LD"  ]] && LINKER="$LD"
+        [[ -z "$LD"  ]] && LINKER="$CXX_COMPILER"
+        echo "Using compiler from environment: CC='${CC:-<unset>}' CXX='${CXX:-<unset>}' LD='${LD:-<unset>}'"
+    elif [[ "$COMPILER" == "gcc" || "$COMPILER" == "g++" ]]; then
+        if command_exists gcc && command_exists g++; then
+            C_COMPILER="gcc"
+            CXX_COMPILER="g++"
+            LINKER="g++"
+            echo "Using GCC Compiler (forced)"
+        else
+            echo "ERROR: gcc/g++ not found." >&2
+            exit 1
+        fi
+    elif [[ "$COMPILER" == "clang" || "$COMPILER" == "clang++" ]]; then
+        if command_exists clang && command_exists clang++; then
+            C_COMPILER="clang"
+            CXX_COMPILER="clang++"
+            LINKER="clang++"
+            echo "Using Clang Compiler (forced)"
+        else
+            echo "ERROR: clang/clang++ not found." >&2
+            exit 1
+        fi
+    elif [[ "$COMPILER" == "intel" || "$COMPILER" == "icx" || "$COMPILER" == "icpx" ]]; then
+        if command_exists icx && command_exists icpx; then
+            C_COMPILER="icx"
+            CXX_COMPILER="icpx"
+            LINKER="icpx"
+            echo "Using IntelLLVM Compiler (forced)"
+        else
+            echo "ERROR: icx/icpx not found." >&2
+            exit 1
+        fi
     else
-        echo "Using GCC Compiler"
+        echo "ERROR: Unknown compiler choice '$COMPILER'. Use auto, gcc, clang, intel, or env." >&2
+        exit 1
     fi
     echo "Compiler version:"
     $CXX_COMPILER --version
@@ -46,16 +99,14 @@ build_fftw_project() {
     fi
     cd $BUILD_DIR
     
-    FFTW_INSTALL_DIR=$(pwd)/../../3rdparty/fftw
+    FFTW_INSTALL_DIR=$(pwd)/3rdparty/fftw/fftw-install
+    FFTW_SOURCE_DIR=$(pwd)/3rdparty/fftw/fftw-source
+    FFTW_CMAKE_DIR=$(pwd)/../../3rdparty/fftw
     
-    if [[ ! -d 3rdparty ]]; then
-        mkdir -p 3rdparty
+    if [[ ! -d 3rdparty/fftw ]]; then
+        mkdir -p 3rdparty/fftw
     fi
-    cd ./3rdparty
-    if [[ ! -d fftw ]]; then
-        mkdir -p fftw
-    fi
-    cd ./fftw
+    cd 3rdparty/fftw
     
     CMAKE_OPTIONS=(
         -G "$GENERATOR"
@@ -64,20 +115,27 @@ build_fftw_project() {
         -DCMAKE_C_FLAGS="$COMPILER_OPTIONS"
         -DCMAKE_CXX_FLAGS="$COMPILER_OPTIONS"
         -DCMAKE_EXE_LINKER_FLAGS="$COMPILER_OPTIONS"
+        -DFFTW_INSTALL_DIR="$FFTW_INSTALL_DIR"
+        -DFFTW_SOURCE_DIR="$FFTW_SOURCE_DIR"
     )
     
     if ! CXX="$CXX_COMPILER" CC="$C_COMPILER" LD="$LINKER" \
-        cmake "${CMAKE_OPTIONS[@]}" $FFTW_INSTALL_DIR; then
+        cmake "${CMAKE_OPTIONS[@]}" "$FFTW_CMAKE_DIR"; then
         echo "ERROR: CMake configuration of FFTW failed"
         exit 1
     fi
     
-    if ! cmake --build ./ --config=$CONFIG -j; then
+    BUILD_LINE="--config=$CONFIG -j"
+    if [[ -n "$NUM_BUILD_THREADS" ]]; then
+        BUILD_LINE+=" $NUM_BUILD_THREADS"
+    fi
+        
+    if ! cmake --build ./ $BUILD_LINE; then
         echo "ERROR: FFTW build is failed"
         exit 1
     fi
     
-    FFTW_DIR=$FFTW_INSTALL_DIR/fftw-install
+    FFTW_DIR=$FFTW_INSTALL_DIR
     
     cd ../../..
 }
@@ -95,13 +153,15 @@ build_project() {
         -DUSE_OMP=$USE_OPENMP
         -DUSE_TESTS=$USE_TESTS
         -DUSE_PTESTS=$USE_PTESTS
-        -DPython_EXECUTABLE:FILEPATH=$PYTHON
         -DCMAKE_BUILD_TYPE=$CONFIG
         -DCMAKE_C_FLAGS="$COMPILER_OPTIONS"
         -DCMAKE_CXX_FLAGS="$COMPILER_OPTIONS"
         -DCMAKE_EXE_LINKER_FLAGS="$COMPILER_OPTIONS"
     )
     
+    if [[ -n "$PYTHON" ]]; then
+        CMAKE_OPTIONS+=(-DPython_EXECUTABLE:FILEPATH="$PYTHON")
+    fi
     if [[ $USE_FFTW == "ON" ]]; then
         CMAKE_OPTIONS+=(-DUSE_FFTW=$USE_FFTW)
         CMAKE_OPTIONS+=(-DFFTW_DIR=$FFTW_DIR)
@@ -116,13 +176,19 @@ build_project() {
         exit 1
     fi
     
-    if ! cmake --build ./ --config=$CONFIG -j; then
+    BUILD_LINE="--config=$CONFIG -j"
+    if [[ -n "$NUM_BUILD_THREADS" ]]; then
+        BUILD_LINE+=" $NUM_BUILD_THREADS"
+    fi
+    
+    if ! cmake --build ./ $BUILD_LINE; then
         echo "ERROR: build is failed"
         exit 1
     fi
     
-    mkdir -p ../../bin
-    cp src/pyHiChi/pyHiChi.*.so ../../bin/pyHiChi.so
+    mkdir -p ../../bin/pyHiChi
+    cp -f src/pyHiChi/*.so ../../bin/pyHiChi/
+    cp -f ../../python_modules/pyhichi_module/* ../../bin/pyHiChi/
     
     cd ..
 }
@@ -148,6 +214,7 @@ Commands:
 Options:
     -g "value", --generator="value", -G "value"            Set generator (default: Unix Makefiles) 
     -c "value", --config="value"                           Set build configuration (default: Release) 
+    --compiler="value"                                     Set compiler (auto, gcc, clang, intel, env) (default: auto)
     -f "value", --flags="value"                            Set additional compiler flags
     -m, --mpi, --with-mpi, -DUSE_MPI=ON                    Enable MPI support (default: OFF)
     --without-mpi, -DUSE_MPI=OFF                           Disable MPI support
@@ -161,8 +228,9 @@ Options:
     --without-fftw, -DUSE_FFTW=OFF                         Disable FFTW
     --mkl-fft, --with-mkl, -DUSE_MKL=ON                    Enable Intel MKL FFT (default: OFF)
     --without-mkl, -DUSE_MKL=OFF                           Disable Intel MKL FFT
-    --fftw-dir, --fftw-dir                                 Set FFTW pre-installed path
-    --python                                               Set python path
+    --fftw-dir="value"                                     Set FFTW pre-installed path
+    --python="value"                                       Set python path
+    -j                                                     Set number of build threads (default: max)
     -h, --help                                             Show this help message
 
 Examples:
@@ -174,6 +242,7 @@ Examples:
     $0 -mpi -openmp                                        # Build with MPI and OpenMP (2)
     $0 --mpi --openmp                                      # Build with MPI and OpenMP (3)
     $0 -DUSE_MPI=ON -DUSE_OPENMP=ON                        # Build with MPI and OpenMP (4), CMake style
+    $0 --compiler=clang                                    # Force Clang compiler
 
 Full examples, bash style:
     $0 -g "Unix Makefiles" -m -o --tests --ptests --fftw --config=Release
@@ -216,7 +285,7 @@ parse_args() {
                 GENERATOR="${1#*=}"
                 shift
                 ;;
-                
+            
             # Configuration
             -c|-config|--config)
                 CONFIG="$2"
@@ -230,7 +299,21 @@ parse_args() {
                 CONFIG="${1#*=}"
                 shift
                 ;;
-                
+            
+            # Compiler selection
+            -compiler|--compiler)
+                COMPILER="$2"
+                shift 2
+                ;;
+            --compiler=*)
+                COMPILER="${1#*=}"
+                shift
+                ;;
+            -compiler=*)
+                COMPILER="${1#*=}"
+                shift
+                ;;
+            
             # Compiler flags
             -f|-flags|--flags)
                 COMPILER_OPTIONS="$2"
@@ -298,7 +381,7 @@ parse_args() {
                 USE_TESTS="OFF"
                 shift
                 ;;
-
+            
             # Performance Tests
             -ptests|--ptests|--with-ptests)
                 USE_PTESTS="ON"
@@ -316,7 +399,7 @@ parse_args() {
                 USE_PTESTS="OFF"
                 shift
                 ;;
-                
+            
             # FFTW
             -fftw|--fftw|--with-fftw)
                 USE_FFTW="ON"
@@ -334,7 +417,7 @@ parse_args() {
                 USE_FFTW="OFF"
                 shift
                 ;;
-
+            
             # Intel MKL FFT
             -mkl_fft|--mkl_fft|-mkl-fft|--mkl-fft|-mkl|--mkl|--with-mkl)
                 USE_MKL="ON"
@@ -352,7 +435,7 @@ parse_args() {
                 USE_MKL="OFF"
                 shift
                 ;;
-
+            
             # FFTW Path
             -fftw_dir|--fftw_dir|-fftw-dir|--fftw-dir)
                 FFTW_DIR="$2"
@@ -374,7 +457,7 @@ parse_args() {
                 FFTW_DIR="${1#*=}"
                 shift
                 ;;
-
+            
             # Python Path
             -python|--python)
                 PYTHON="$2"
@@ -389,6 +472,20 @@ parse_args() {
                 shift
                 ;;
             
+            # Number of build threads
+            -j|-jobs|--jobs)
+                NUM_BUILD_THREADS="$2"
+                shift 2
+                ;;
+            --jobs=*)
+                NUM_BUILD_THREADS="${1#*=}"
+                shift
+                ;;
+            -jobs=*)
+                NUM_BUILD_THREADS="${1#*=}"
+                shift
+                ;;
+                
             # Help
             -h|-help|--help)
                 show_help
@@ -433,6 +530,7 @@ show_status() {
 ============ Configuration ============
 Generator        : $GENERATOR
 Configuration    : $CONFIG
+Compiler choice  : $COMPILER
 USE_MPI          : $USE_MPI
 USE_OPENMP       : $USE_OPENMP
 USE_TESTS        : $USE_TESTS
@@ -447,8 +545,16 @@ EOF
 }
 
 main() {
-    detect_compiler
     parse_args "$@"
+    
+    case $COMMAND in
+        clean)
+            clean_project
+            exit 0
+            ;;
+    esac
+    
+    detect_compiler
     check_params
     show_status
     
@@ -463,9 +569,6 @@ main() {
                 build_fftw_project $BUILD_DIR
             fi
             build_project $BUILD_DIR
-            ;;
-        clean)
-            clean_project
             ;;
         *)
             echo "ERROR: unknown command -- $COMMAND"

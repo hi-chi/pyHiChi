@@ -15,6 +15,7 @@ set "USE_FFTW=OFF"
 set "USE_MKL=OFF"
 set "FFTW_DIR="
 set "PYTHON="
+set "NUM_BUILD_THREADS="
 
 :Options
 if "%~1"=="" goto :OptionsEnd
@@ -26,6 +27,12 @@ if "%~1"=="/g" (
 )
 if "%~1"=="/t" (
     set "TOOLSET=%~2"
+    shift
+    shift
+    goto :Options
+)
+if "%~1"=="/j" (
+    set "NUM_BUILD_THREADS=%~2"
     shift
     shift
     goto :Options
@@ -136,6 +143,10 @@ if defined TOOLSET (
     set GENERATOR_TOOLSET_CMAKE_LINE=!GENERATOR_TOOLSET_CMAKE_LINE! -T "!TOOLSET!"
 )
 
+set "BUILD_LINE=--config Release -j"
+if defined NUM_BUILD_THREADS (
+    set BUILD_LINE=!BUILD_LINE! !NUM_BUILD_THREADS!
+)
 md visual_studio
 cd visual_studio
 
@@ -144,17 +155,20 @@ if "%USE_FFTW%"=="ON" (
     if "%FFTW_DIR%"=="" (
         echo Installing FFTW...
         
-        set FFTW_INSTALL_DIR=%cd%\..\..\3rdparty\fftw
+        set FFTW_INSTALL_DIR=%cd%\3rdparty\fftw\fftw-install
+        set FFTW_SOURCE_DIR=%cd%\3rdparty\fftw\fftw-source
+        set FFTW_CMAKE_DIR=%cd%\..\..\3rdparty\fftw
         
         md 3rdparty\fftw
         cd 3rdparty\fftw
         
-        cmake !GENERATOR_TOOLSET_CMAKE_LINE! -A x64 -DUSE_OMP=%USE_OPENMP% !FFTW_INSTALL_DIR!
-        cmake --build . --config Release -j
+        cmake !FFTW_CMAKE_DIR! !GENERATOR_TOOLSET_CMAKE_LINE! -A x64 -DUSE_OMP=%USE_OPENMP% -DFFTW_SOURCE_DIR=!FFTW_SOURCE_DIR! -DFFTW_INSTALL_DIR=!FFTW_INSTALL_DIR!
+        
+        cmake --build . !BUILD_LINE!
         
         cd ..\..
         
-        set "FFTW_DIR=!FFTW_INSTALL_DIR!\fftw-install"
+        set "FFTW_DIR=!FFTW_INSTALL_DIR!"
     )
 )
 
@@ -182,9 +196,10 @@ if "%USE_PTESTS%"=="ON" (
 
 cmake !GENERATOR_TOOLSET_CMAKE_LINE! -A x64 -DCMAKE_BUILD_TYPE=Release -DUSE_MPI=%USE_MPI% -DUSE_OMP=%USE_OPENMP% !TEST_CMAKE_LINE! !FFT_CMAKE_LINE! !PYTHON_CMAKE_LINE! ../..
 
-cmake --build . --config Release -j
+cmake --build . !BUILD_LINE!
 
-xcopy /y src\pyHiChi\Release\* ..\..\bin\* > nul
+xcopy /y src\pyHiChi\Release\* ..\..\bin\pyHiChi\* > nul
+xcopy /y ..\..\python_modules\pyhichi_module\* ..\..\bin\pyHiChi\* > nul
 
 cd ..
 goto :eof
@@ -207,6 +222,7 @@ echo   /ptests                Turn on performance tests
 echo   /fftw                  Include the FFTW library to perform FFT
 echo   /mkl_fft, /mkl-fft     Include the Intel MKL library to perform FFT
 echo   /fftw_dir, /fftw-dir   Set the FFTW pre-installed directory
+echo   /j                     Set number of build threads (default: max)
 echo   /h, /help              Show help
 echo.
 echo Examples:
