@@ -16,13 +16,13 @@ file(GLOB_RECURSE pyHiChi_sources CONFIGURE_DEPENDS "${PYHICHI_SOURCE_DIR}/*.c*"
 
 set(pyHiChi_source ${pyHiChi_sources} ${pyHiChi_includes})
 
-pybind11_add_module(pyHiChi ${pyHiChi_source})
+pybind11_add_module(_pyHiChi ${pyHiChi_source})
 
-target_include_directories(pyHiChi PUBLIC ${PYHICHI_INCLUDE_DIRS})
-target_link_libraries(pyHiChi PUBLIC ${FFT_TARGET})
+target_include_directories(_pyHiChi PUBLIC ${PYHICHI_INCLUDE_DIRS})
+target_link_libraries(_pyHiChi PUBLIC ${FFT_TARGET})
 if (USE_MPI)
-    target_link_libraries(pyHiChi PUBLIC MPI::MPI_CXX)
+    target_link_libraries(_pyHiChi PUBLIC MPI::MPI_CXX)
 endif()
 if (USE_OMP)
-    target_link_libraries(pyHiChi PUBLIC OpenMP::OpenMP_CXX)
+    target_link_libraries(_pyHiChi PUBLIC OpenMP::OpenMP_CXX)
 endif()

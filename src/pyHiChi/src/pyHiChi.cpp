@@ -55,7 +55,7 @@ void processParticles(QED* self, Ensemble3d* particles,
 }
 
 
-PYBIND11_MODULE(pyHiChi, object) {
+PYBIND11_MODULE(_pyHiChi, object) {
 
     // ------------------- constants -------------------
 

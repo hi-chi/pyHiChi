@@ -18,6 +18,10 @@ add_compile_options(
 	"$<$<AND:$<COMPILE_LANG_AND_ID:CXX,IntelLLVM>,$<NOT:$<PLATFORM_ID:Windows>>>:-fp-model=precise>"
 )
 
+if(WIN32)
+	set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>DLL")
+endif()
+
 if (USE_MPI)
 	add_definitions(-D__USE_MPI__)
 	find_package(MPI REQUIRED)
