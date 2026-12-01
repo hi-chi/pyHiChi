@@ -6,7 +6,7 @@
 
 namespace pfc {
 
-    enum FieldConfigurationType {
+    enum class FieldConfigurationType {
         NullFieldConfigurationType,
         TightFocusingFieldConfigurationType,
     };

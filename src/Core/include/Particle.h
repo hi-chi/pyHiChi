@@ -44,12 +44,12 @@ namespace pfc {
         
         // Types for conforming ParticleInterface
         typedef typename VectorTypeHelper<dimension, Real>::Type PositionType;
-        typedef typename VectorTypeHelper<Three, Real>::Type MomentumType;
+        typedef typename VectorTypeHelper<Dimension::Three, Real>::Type MomentumType;
         typedef Real GammaType;
         typedef Real WeightType;
         typedef ParticleTypes TypeIndexType;
         typedef typename ProxyVectorTypeHelper<dimension, Real>::Type PositionTypeProxy;
-        typedef typename ProxyVectorTypeHelper<Three, Real>::Type MomentumTypeProxy;
+        typedef typename ProxyVectorTypeHelper<Dimension::Three, Real>::Type MomentumTypeProxy;
         typedef reference_wrapper<Real> GammaTypeProxy;
         typedef reference_wrapper<Real> WeightTypeProxy;
         typedef reference_wrapper<ParticleTypes> TypeIndexTypeProxy;
@@ -151,9 +151,9 @@ namespace pfc {
         friend class ParticleProxy;
     };
 
-    typedef Particle<One> Particle1d;
-    typedef Particle<Two> Particle2d;
-    typedef Particle<Three> Particle3d;
+    typedef Particle<Dimension::One> Particle1d;
+    typedef Particle<Dimension::Two> Particle2d;
+    typedef Particle<Dimension::Three> Particle3d;
 
 
     template<Dimension dimension>
@@ -162,12 +162,12 @@ namespace pfc {
 
         // Types for conforming ParticleInterface
         typedef typename VectorTypeHelper<dimension, Real>::Type PositionType;
-        typedef typename VectorTypeHelper<Three, Real>::Type MomentumType;
+        typedef typename VectorTypeHelper<Dimension::Three, Real>::Type MomentumType;
         typedef Real GammaType;
         typedef Real WeightType;
         typedef ParticleTypes TypeIndexType;
         typedef typename ProxyVectorTypeHelper<dimension, Real>::Type PositionTypeProxy;
-        typedef typename ProxyVectorTypeHelper<Three, Real>::Type MomentumTypeProxy;
+        typedef typename ProxyVectorTypeHelper<Dimension::Three, Real>::Type MomentumTypeProxy;
         typedef reference_wrapper<GammaType> GammaTypeProxy;
         typedef reference_wrapper<WeightType> WeightTypeProxy;
         typedef reference_wrapper<TypeIndexType> TypeIndexTypeProxy;
@@ -249,8 +249,8 @@ namespace pfc {
         GammaTypeProxy gamma;
     };
 
-    typedef ParticleProxy<One> ParticleProxy1d;
-    typedef ParticleProxy<Two> ParticleProxy2d;
-    typedef ParticleProxy<Three> ParticleProxy3d;
+    typedef ParticleProxy<Dimension::One> ParticleProxy1d;
+    typedef ParticleProxy<Dimension::Two> ParticleProxy2d;
+    typedef ParticleProxy<Dimension::Three> ParticleProxy3d;
 
 } // namespace pfc

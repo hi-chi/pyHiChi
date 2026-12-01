@@ -385,7 +385,7 @@ namespace pfc {
     };
 
     template<>
-    inline ParticleArraySoA<One>::ParticleProxyType ParticleArraySoA<One>::operator[](int idx)
+    inline ParticleArraySoA<Dimension::One>::ParticleProxyType ParticleArraySoA<Dimension::One>::operator[](int idx)
     {
         PositionTypeProxy posProxy(positions[0][idx]);
         MomentumTypeProxy momProxy(ps[0][idx], ps[1][idx], ps[2][idx]);
@@ -397,7 +397,7 @@ namespace pfc {
     }
     
     template<>
-    inline ParticleArraySoA<Two>::ParticleProxyType ParticleArraySoA<Two>::operator[](int idx)
+    inline ParticleArraySoA<Dimension::Two>::ParticleProxyType ParticleArraySoA<Dimension::Two>::operator[](int idx)
     {
         PositionTypeProxy posProxy(positions[0][idx], positions[1][idx]);
         MomentumTypeProxy momProxy(ps[0][idx], ps[1][idx], ps[2][idx]);
@@ -409,7 +409,7 @@ namespace pfc {
     }
 
     template<>
-    inline ParticleArraySoA<Three>::ParticleProxyType ParticleArraySoA<Three>::operator[](int idx)
+    inline ParticleArraySoA<Dimension::Three>::ParticleProxyType ParticleArraySoA<Dimension::Three>::operator[](int idx)
     {
         PositionTypeProxy posProxy(positions[0][idx], positions[1][idx], positions[2][idx]);
         MomentumTypeProxy momProxy(ps[0][idx], ps[1][idx], ps[2][idx]);
@@ -447,7 +447,7 @@ namespace pfc {
     };
 
 
-    typedef typename ParticleArray<Three, ParticleRepresentation_SoA>::Type ParticleArray3d;
-    typedef typename ParticleArray<Three, ParticleRepresentation_AoS>::Type ParticleArrayAoS3d;
+    typedef typename ParticleArray<Dimension::Three, ParticleRepresentation_SoA>::Type ParticleArray3d;
+    typedef typename ParticleArray<Dimension::Three, ParticleRepresentation_AoS>::Type ParticleArrayAoS3d;
 
 } // namespace pfc
