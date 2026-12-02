@@ -5,7 +5,7 @@ on: [push, pull_request]
 jobs:
 
   ubuntu-gcc-build:
-    name: Ubuntu + GCC 16 + OpenMP
+    name: Ubuntu / GCC 16 (with OpenMP)
     runs-on: ubuntu-latest
     steps:
 
@@ -57,7 +57,7 @@ jobs:
           ./build/unix_makefiles/src/UnitTests/tests --gtest_repeat=10 --gtest_break_on_failure
 
   macos-appleclang-build:
-    name: macOS + Apple Clang (without OpenMP)
+    name: macOS / Apple Clang (without OpenMP)
     runs-on: macos-latest
     steps:
 
@@ -105,7 +105,7 @@ jobs:
           ./build/unix_makefiles/src/UnitTests/tests --gtest_repeat=10 --gtest_break_on_failure
 
   windows-msvc-build:
-    name: Windows / MSVC
+    name: Windows / MSVC (with OpenMP)
     runs-on: windows-latest
     steps:
 
@@ -130,7 +130,7 @@ jobs:
         shell: cmd
         run: |
           cd build
-          build_windows.bat /g "Visual Studio 18 2026" /openmp /fftw /tests /python python3 /j 2
+          build_windows.bat /g "Visual Studio 18 2026" /openmp /fftw /tests /python python3 /j 1
           cd ..
 
       - name: Run unit tests

@@ -107,6 +107,11 @@ build_fftw_project() {
         mkdir -p 3rdparty/fftw
     fi
     cd 3rdparty/fftw
+
+    BUILD_LINE="--config=$CONFIG -j"
+    if [[ -n "$NUM_BUILD_THREADS" ]]; then
+        BUILD_LINE+=" $NUM_BUILD_THREADS"
+    fi
     
     CMAKE_OPTIONS=(
         -G "$GENERATOR"
@@ -117,17 +122,13 @@ build_fftw_project() {
         -DCMAKE_EXE_LINKER_FLAGS="$COMPILER_OPTIONS"
         -DFFTW_INSTALL_DIR="$FFTW_INSTALL_DIR"
         -DFFTW_SOURCE_DIR="$FFTW_SOURCE_DIR"
+        -DFFTW_BUILD_LINE="$BUILD_LINE"
     )
     
     if ! CXX="$CXX_COMPILER" CC="$C_COMPILER" LD="$LINKER" \
         cmake "${CMAKE_OPTIONS[@]}" "$FFTW_CMAKE_DIR"; then
         echo "ERROR: CMake configuration of FFTW failed"
         exit 1
-    fi
-    
-    BUILD_LINE="--config=$CONFIG -j"
-    if [[ -n "$NUM_BUILD_THREADS" ]]; then
-        BUILD_LINE+=" $NUM_BUILD_THREADS"
     fi
         
     if ! cmake --build ./ $BUILD_LINE; then
