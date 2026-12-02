@@ -45,7 +45,7 @@ namespace pfc {
         }
         iteratorPArray & operator =(const iteratorPArray & other) 
         {
-            this->pParray = other.pPArray;
+            this->pPArray = other.pPArray;
             this->index = other.index;
             return *this; 
         }
