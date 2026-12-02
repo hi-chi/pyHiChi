@@ -5,7 +5,7 @@ on: [push, pull_request, workflow_dispatch]
 jobs:
 
   ubuntu-gcc-build:
-    name: Ubuntu / GCC 16 (with OpenMP)
+    name: Ubuntu / GCC 15 (with OpenMP)
     runs-on: ubuntu-latest
     steps:
 
