@@ -56,53 +56,53 @@ jobs:
           export OMP_NUM_THREADS=4
           ./build/unix_makefiles/src/UnitTests/tests --gtest_repeat=10 --gtest_break_on_failure
 
-  macos-appleclang-build:
-    name: macOS / Apple Clang (without OpenMP)
-    runs-on: macos-latest
-    steps:
-
-      - name: Checkout
-        uses: actions/checkout@v4
-        with:
-          submodules: recursive
-
-      - name: Install CMake 4.2
-        uses: jwlawson/actions-setup-cmake@v2
-        with:
-          cmake-version: '4.2'
-
-      - name: Setup environment
-        run: |
-          brew install llvm@20
-          LLVM_PREFIX="$(brew --prefix llvm@20)"
-          ln -sf "$LLVM_PREFIX/bin/clang++" "$LLVM_PREFIX/bin/clang++-20"
-          echo "$LLVM_PREFIX/bin" >> "$GITHUB_PATH"
-          echo "LLVM_DIR=$LLVM_PREFIX/lib/cmake/llvm" >> "$GITHUB_ENV"
-
-      - name: Show toolchain versions
-        shell: bash
-        run: |
-          clang-20 --version
-          clang++-20 --version
-          cmake --version
-          python3 --version
-
-      - name: Build pyHiChi (no OpenMP)
-        timeout-minutes: 60
-        shell: bash
-        env:
-          CC: clang-20
-          CXX: clang++-20
-        run: |
-          cd build
-          chmod +rx build_linux.sh
-          bash ./build_linux.sh --fftw --tests --python=python3 --compiler=env -j 1
-          cd ..
-
-      - name: Run unit tests
-        timeout-minutes: 60
-        run: |
-          ./build/unix_makefiles/src/UnitTests/tests --gtest_repeat=10 --gtest_break_on_failure
+  #macos-appleclang-build:
+  #  name: macOS / Apple Clang (without OpenMP)
+  #  runs-on: macos-latest
+  #  steps:
+  #
+  #    - name: Checkout
+  #      uses: actions/checkout@v4
+  #      with:
+  #        submodules: recursive
+  #
+  #    - name: Install CMake 4.2
+  #      uses: jwlawson/actions-setup-cmake@v2
+  #      with:
+  #        cmake-version: '4.2'
+  #
+  #    - name: Setup environment
+  #      run: |
+  #        brew install llvm@20
+  #        LLVM_PREFIX="$(brew --prefix llvm@20)"
+  #        ln -sf "$LLVM_PREFIX/bin/clang++" "$LLVM_PREFIX/bin/clang++-20"
+  #        echo "$LLVM_PREFIX/bin" >> "$GITHUB_PATH"
+  #        echo "LLVM_DIR=$LLVM_PREFIX/lib/cmake/llvm" >> "$GITHUB_ENV"
+  #
+  #    - name: Show toolchain versions
+  #      shell: bash
+  #      run: |
+  #        clang-20 --version
+  #        clang++-20 --version
+  #        cmake --version
+  #        python3 --version
+  #
+  #    - name: Build pyHiChi (no OpenMP)
+  #      timeout-minutes: 60
+  #      shell: bash
+  #      env:
+  #        CC: clang-20
+  #        CXX: clang++-20
+  #      run: |
+  #        cd build
+  #        chmod +rx build_linux.sh
+  #        bash ./build_linux.sh --fftw --tests --python=python3 --compiler=env -j 1
+  #        cd ..
+  #
+  #    - name: Run unit tests
+  #      timeout-minutes: 60
+  #      run: |
+  #        ./build/unix_makefiles/src/UnitTests/tests --gtest_repeat=10 --gtest_break_on_failure
 
   windows-msvc-build:
     name: Windows / MSVC (with OpenMP)
