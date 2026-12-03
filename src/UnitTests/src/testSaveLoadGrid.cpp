@@ -187,7 +187,7 @@ public:
 
 typedef ::testing::Types<
     FDTD
-> typesSaveLoadSolverModulesTest;
+> typesSaveLoadGridSolverTest;
 
 #else
 
