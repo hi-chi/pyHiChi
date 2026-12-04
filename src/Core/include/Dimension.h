@@ -2,7 +2,7 @@
 
 namespace pfc {
 
-enum Dimension {
+enum class Dimension {
     One = 1,
     Two = 2,
     Three = 3

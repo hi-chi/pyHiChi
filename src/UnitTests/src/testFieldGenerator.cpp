@@ -153,7 +153,7 @@ public:
     }
 
 };
-TYPED_TEST_CASE(FieldGeneratorTestAllBorders, types);
+TYPED_TEST_SUITE(FieldGeneratorTestAllBorders, types);
 
 TYPED_TEST(FieldGeneratorTestAllBorders, FieldGeneratorTestAllBorders) {
 
@@ -193,7 +193,7 @@ public:
     }
 
 };
-TYPED_TEST_CASE(FieldGeneratorTestOneBorderConstructor1, types);
+TYPED_TEST_SUITE(FieldGeneratorTestOneBorderConstructor1, types);
 
 TYPED_TEST(FieldGeneratorTestOneBorderConstructor1, FieldGeneratorTestOneBorder) {
 
@@ -241,7 +241,7 @@ public:
     }
 
 };
-TYPED_TEST_CASE(FieldGeneratorTestOneBorderConstructor2, types);
+TYPED_TEST_SUITE(FieldGeneratorTestOneBorderConstructor2, types);
 
 TYPED_TEST(FieldGeneratorTestOneBorderConstructor2, FieldGeneratorTestOneBorder) {
 

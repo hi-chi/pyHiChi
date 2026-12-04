@@ -138,7 +138,7 @@ typedef ::testing::Types <
 
 #endif
 
-TYPED_TEST_CASE(FieldSolverTest, types);
+TYPED_TEST_SUITE(FieldSolverTest, types);
 
 
 TYPED_TEST(FieldSolverTest, PeriodicalFieldSolverTest)

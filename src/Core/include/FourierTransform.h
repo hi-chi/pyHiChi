@@ -1,5 +1,4 @@
 #pragma once
-#include <omp.h>
 #include "ScalarField.h"
 #include "Grid.h"
 #include "SpectralGrid.h"
@@ -20,7 +19,7 @@ namespace pfc
             return Int3(sizeFP.x, sizeFP.y, sizeFP.z / 2 + 1);
         }
 
-        enum Direction {
+        enum class Direction {
             RtoC, CtoR
         };
     }
@@ -39,8 +38,8 @@ namespace pfc
 #ifdef __USE_FFT__
         ArrayFourierTransform3d()
         {
-            plans[fourier_transform::Direction::RtoC] = 0;
-            plans[fourier_transform::Direction::CtoR] = 0;
+            plans[(int)fourier_transform::Direction::RtoC] = 0;
+            plans[(int)fourier_transform::Direction::CtoR] = 0;
         }
 
         void initialize(FP* _realData, complexFP* _complexData,
@@ -59,14 +58,14 @@ namespace pfc
 
         void doDirectFourierTransform()
         {
-            fftw_execute(plans[fourier_transform::Direction::RtoC]);
+            fftw_execute(plans[(int)fourier_transform::Direction::RtoC]);
         }
 
         void doInverseFourierTransform()
         {
-            fftw_execute(plans[fourier_transform::Direction::CtoR]);
+            fftw_execute(plans[(int)fourier_transform::Direction::CtoR]);
             FP normCoeff = (FP)size.volume();
-            int nx = memSizeRealData.x, ny = memSizeRealData.y, nz = memSizeRealData.z;
+            int ny = memSizeRealData.y, nz = memSizeRealData.z;
             OMP_FOR_COLLAPSE()
             for (int i = 0; i < size.x; i++)
                 for (int j = 0; j < size.y; j++)
@@ -123,21 +122,21 @@ namespace pfc
 #ifdef __USE_OMP__
             fftw_plan_with_nthreads(omp_get_max_threads());
 #endif
-            plans[fourier_transform::Direction::RtoC] = fftw_plan_dft_r2c_3d(Nx, Ny, Nz,
+            plans[(int)fourier_transform::Direction::RtoC] = fftw_plan_dft_r2c_3d(Nx, Ny, Nz,
                 &(realData[0]), (fftw_complex*)&(complexData[0]), FFTW_ESTIMATE);
 #ifdef __USE_OMP__
             fftw_plan_with_nthreads(omp_get_max_threads());
 #endif
-            plans[fourier_transform::Direction::CtoR] = fftw_plan_dft_c2r_3d(Nx, Ny, Nz,
+            plans[(int)fourier_transform::Direction::CtoR] = fftw_plan_dft_c2r_3d(Nx, Ny, Nz,
                 (fftw_complex*)&(complexData[0]), &(realData[0]), FFTW_ESTIMATE);
         }
 
         void destroyPlans()
         {
-            if (plans[fourier_transform::Direction::RtoC] != 0)
-                fftw_destroy_plan(plans[fourier_transform::Direction::RtoC]);
-            if (plans[fourier_transform::Direction::CtoR] != 0)
-                fftw_destroy_plan(plans[fourier_transform::Direction::CtoR]);
+            if (plans[(int)fourier_transform::Direction::RtoC] != 0)
+                fftw_destroy_plan(plans[(int)fourier_transform::Direction::RtoC]);
+            if (plans[(int)fourier_transform::Direction::CtoR] != 0)
+                fftw_destroy_plan(plans[(int)fourier_transform::Direction::CtoR]);
         }
 #endif
     };

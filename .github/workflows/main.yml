@@ -1,225 +1,141 @@
 name: Build application
 
-on: [push, pull_request]
+on: [push, pull_request, workflow_dispatch]
 
 jobs:
+
   ubuntu-gcc-build:
+    name: Ubuntu / GCC 15 (with OpenMP)
     runs-on: ubuntu-latest
     steps:
-    - uses: actions/checkout@v1
-    - name: Setup environment
-      run: |
-        sudo add-apt-repository ppa:ubuntu-toolchain-r/test
-        sudo apt-get update
-        sudo apt-get install g++-10 libomp-13-dev ninja-build
-        sudo apt-get install python3-pip python3-dev
-        sudo python3 -m pip install --upgrade pip
-    - name: Update submodules
-      run: git submodule update --init --recursive
-    - name: Build FFTW
-      shell: bash
-      run: |
-        wget https://fftw.org/fftw-3.3.10.tar.gz
-        tar -xzf fftw-3.3.10.tar.gz
-        mv fftw-3.3.10 fftw
-        mkdir fftw_build fftw_install
-        cmake -G Ninja \
-            -D CMAKE_BUILD_TYPE=Release \
-            -D BUILD_SHARED_LIBS=OFF \
-            -D CMAKE_POSITION_INDEPENDENT_CODE=ON \
-            -D ENABLE_AVX2=ON \
-            -D CMAKE_INSTALL_PREFIX=${PWD}/fftw_install \
-            -D ENABLE_OPENMP=ON \
-            -D BUILD_TESTS=OFF \
-            -S ${PWD}/fftw \
-            -B ${PWD}/fftw_build
-        ninja -C ${PWD}/fftw_build
-        ninja install -C ${PWD}/fftw_build
-      env:
-        CC: gcc-10
-        CXX: g++-10
-    - name: Build pyHiChi
-      shell: bash
-      run: |
-        mkdir build_pyHiChi
-        cmake -G Ninja \
-            -D CMAKE_BUILD_TYPE=Release \
-            -D USE_TESTS="ON" -DUSE_PTESTS="OFF" \
-            -D BENCHMARK_ENABLE_TESTING=OFF \
-            -D RUN_HAVE_STD_REGEX=0 \
-            -D USE_OMP="ON" \
-            -D USE_FFTW="ON" \
-            -D FFTW_DIR=${PWD}/fftw_install \
-            -B ${PWD}/build_pyHiChi
-        ninja -C ${PWD}/build_pyHiChi
-      env:
-        CC: gcc-10
-        CXX: g++-10
-    - name: Run tests
-      run: |
-        export OMP_NUM_THREADS=4
-        ${PWD}/build_pyHiChi/src/UnitTests/tests --gtest_repeat=10 --gtest_break_on_failure
-  ubuntu-clang-build:
-    runs-on: ubuntu-latest
-    steps:
-    - uses: actions/checkout@v1
-    - name: Setup environment
-      run: |
-        sudo add-apt-repository ppa:ubuntu-toolchain-r/test
-        sudo apt-get update
-        sudo apt-get install clang-13 libomp-13-dev ninja-build
-        sudo apt-get install python3-pip python3-dev
-        sudo python3 -m pip install --upgrade pip
-    - name: Update submodules
-      run: git submodule update --init --recursive
-    - name: Build FFTW
-      shell: bash
-      run: |
-        wget https://fftw.org/fftw-3.3.10.tar.gz
-        tar -xzf fftw-3.3.10.tar.gz
-        mv fftw-3.3.10 fftw
-        mkdir fftw_build fftw_install
-        cmake -G Ninja \
-            -D CMAKE_BUILD_TYPE=Release \
-            -D BUILD_SHARED_LIBS=OFF \
-            -D CMAKE_POSITION_INDEPENDENT_CODE=ON \
-            -D ENABLE_AVX2=ON \
-            -D CMAKE_INSTALL_PREFIX=${PWD}/fftw_install \
-            -D ENABLE_OPENMP=ON \
-            -D BUILD_TESTS=OFF \
-            -S ${PWD}/fftw \
-            -B ${PWD}/fftw_build
-        ninja -C ${PWD}/fftw_build
-        ninja install -C ${PWD}/fftw_build
-      env:
-        CC: clang-13
-        CXX: clang++-13
-    - name: Build pyHiChi
-      shell: bash
-      run: |
-        mkdir build_pyHiChi
-        cmake -G Ninja \
-            -D CMAKE_BUILD_TYPE=Release \
-            -D USE_TESTS="ON" -DUSE_PTESTS="OFF" \
-            -D BENCHMARK_ENABLE_TESTING=OFF \
-            -D RUN_HAVE_STD_REGEX=0 \
-            -D USE_OMP="ON" \
-            -D USE_FFTW="ON" \
-            -D FFTW_DIR=${PWD}/fftw_install \
-            -B ${PWD}/build_pyHiChi
-        ninja -C ${PWD}/build_pyHiChi
-      env:
-        CC: clang-13
-        CXX: clang++-13
-    - name: Run tests
-      run: |
-        export OMP_NUM_THREADS=4
-        ${PWD}/build_pyHiChi/src/UnitTests/tests --gtest_repeat=10 --gtest_break_on_failure
-  # macos-clang-build:
-  #   runs-on: macOS-latest
-  #   steps:
-  #   - uses: actions/checkout@v1
-  #   - name: Setup environment
-  #     run: |
-  #       brew update-reset
-  #       brew unlink python@3.8
-  #       brew install gcc llvm libomp ninja
-  #       sudo python3 -m pip install --upgrade pip
-  #       echo 'export PATH="/usr/local/opt/llvm/bin:$PATH"' >> ~/.bash_profile
-  #   - name: Update submodules
-  #     run: git submodule update --init --recursive
-  #   - name: Build FFTW
-  #     shell: bash
-  #     run: |
-  #       export LDFLAGS="$LDFLAGS -L$(brew --prefix libomp)/lib"
-  #       export CFLAGS="$CFLAGS -I$(brew --prefix libomp)/include"
-  #       export CXXFLAGS="$CXXFLAGS -I$(brew --prefix libomp)/include"
-  #       wget https://fftw.org/fftw-3.3.10.tar.gz
-  #       tar -xzf fftw-3.3.10.tar.gz
-  #       mv fftw-3.3.10 fftw
-  #       mkdir fftw_build fftw_install
-  #       cmake -G Ninja \
-  #           -D CMAKE_BUILD_TYPE=Release \
-  #           -D BUILD_SHARED_LIBS=OFF \
-  #           -D CMAKE_POSITION_INDEPENDENT_CODE=ON \
-  #           -D ENABLE_AVX2=ON \
-  #           -D CMAKE_INSTALL_PREFIX=${PWD}/fftw_install \
-  #           -D ENABLE_OPENMP=ON \
-  #           -D BUILD_TESTS=OFF \
-  #           -S ${PWD}/fftw \
-  #           -B ${PWD}/fftw_build
-  #       ninja -C ${PWD}/fftw_build
-  #       ninja install -C ${PWD}/fftw_build
-  #   - name: Build pyHiChi
-  #     shell: bash
-  #     run: |
-  #       export LDFLAGS="$LDFLAGS -L$(brew --prefix libomp)/lib"
-  #       export CFLAGS="$CFLAGS -I$(brew --prefix libomp)/include"
-  #       export CXXFLAGS="$CXXFLAGS -I$(brew --prefix libomp)/include"
-  #       mkdir build_pyHiChi
-  #       cmake -G Ninja \
-  #           -D CMAKE_BUILD_TYPE=Release \
-  #           -D gtest_force_shared_crt="ON" \
-  #           -D USE_TESTS="ON" -DUSE_PTESTS="OFF" \
-  #           -D BENCHMARK_ENABLE_TESTING=OFF \
-  #           -D RUN_HAVE_STD_REGEX=0 \
-  #           -D USE_OMP="ON" \
-  #           -D USE_FFTW="ON" \
-  #           -D FFTW_DIR=${PWD}/fftw_install \
-  #           -B ${PWD}/build_pyHiChi
-  #       ninja -C ${PWD}/build_pyHiChi
-  #   - name: Run tests
-  #     run: |
-  #       export OMP_NUM_THREADS=4
-  #       ${PWD}/build_pyHiChi/src/UnitTests/tests --gtest_repeat=10 --gtest_break_on_failure
+
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Install CMake 4.2
+        uses: jwlawson/actions-setup-cmake@v2
+        with:
+          cmake-version: '4.2'
+
+      - name: Setup environment
+        run: |
+          sudo add-apt-repository -y ppa:ubuntu-toolchain-r/test
+          sudo apt-get update
+          sudo apt-get install -y g++-15
+          sudo apt-get install -y --no-install-recommends \
+            build-essential \
+            python3 \
+            python3-pip \
+            python3-dev
+
+      - name: Show toolchain versions
+        shell: bash
+        run: |
+          gcc-15 --version
+          g++-15 --version
+          cmake --version
+          python3 --version
+
+      - name: Build pyHiChi
+        timeout-minutes: 60
+        shell: bash
+        env:
+          CC: gcc-15
+          CXX: g++-15
+        run: |
+          cd build
+          chmod +rx build_linux.sh
+          bash ./build_linux.sh --openmp --fftw --tests --python=python3 --compiler=env -j 1
+          cd ..
+
+      - name: Run unit tests
+        timeout-minutes: 60
+        run: |
+          export OMP_NUM_THREADS=4
+          ./build/unix_makefiles/src/UnitTests/tests --gtest_repeat=10 --gtest_break_on_failure
+
+  #macos-appleclang-build:
+  #  name: macOS / Apple Clang (without OpenMP)
+  #  runs-on: macos-latest
+  #  steps:
+  #
+  #    - name: Checkout
+  #      uses: actions/checkout@v4
+  #      with:
+  #        submodules: recursive
+  #
+  #    - name: Install CMake 4.2
+  #      uses: jwlawson/actions-setup-cmake@v2
+  #      with:
+  #        cmake-version: '4.2'
+  #
+  #    - name: Setup environment
+  #      run: |
+  #        brew install llvm@20
+  #        LLVM_PREFIX="$(brew --prefix llvm@20)"
+  #        ln -sf "$LLVM_PREFIX/bin/clang++" "$LLVM_PREFIX/bin/clang++-20"
+  #        echo "$LLVM_PREFIX/bin" >> "$GITHUB_PATH"
+  #        echo "LLVM_DIR=$LLVM_PREFIX/lib/cmake/llvm" >> "$GITHUB_ENV"
+  #
+  #    - name: Show toolchain versions
+  #      shell: bash
+  #      run: |
+  #        clang-20 --version
+  #        clang++-20 --version
+  #        cmake --version
+  #        python3 --version
+  #
+  #    - name: Build pyHiChi (no OpenMP)
+  #      timeout-minutes: 60
+  #      shell: bash
+  #      env:
+  #        CC: clang-20
+  #        CXX: clang++-20
+  #      run: |
+  #        cd build
+  #        chmod +rx build_linux.sh
+  #        bash ./build_linux.sh --fftw --tests --python=python3 --compiler=env -j 1
+  #        cd ..
+  #
+  #    - name: Run unit tests
+  #      timeout-minutes: 60
+  #      run: |
+  #        ./build/unix_makefiles/src/UnitTests/tests --gtest_repeat=10 --gtest_break_on_failure
+
   windows-msvc-build:
+    name: Windows / MSVC (with OpenMP)
     runs-on: windows-latest
     steps:
-    - uses: actions/checkout@v1
-    - name: Download dependencies
-      run: |
-        Invoke-WebRequest https://fftw.org/fftw-3.3.10.tar.gz -OutFile fftw-3.3.10.tar.gz
-        tar -xzf fftw-3.3.10.tar.gz
-        Rename-Item fftw-3.3.10 fftw
-    - name: Update submodules
-      run: git submodule update --init --recursive
-    - name: Build FFTW
-      shell: bash
-      run: |
-        export CMAKE_BUILD_PARALLEL_LEVEL=4
-        mkdir fftw_build fftw_install
-        cmake \
-            -A x64 \
-            -D CMAKE_BUILD_TYPE=Release \
-            -D BUILD_SHARED_LIBS=OFF \
-            -D CMAKE_POSITION_INDEPENDENT_CODE=ON \
-            -D ENABLE_AVX2=ON \
-            -D CMAKE_INSTALL_PREFIX=${PWD}/fftw_install \
-            -D ENABLE_OPENMP=ON \
-            -D BUILD_TESTS=OFF \
-            -S ${PWD}/fftw \
-            -B ${PWD}/fftw_build
-        cmake --build ${PWD}/fftw_build --config Release
-        cmake --install ${PWD}/fftw_build --config Release
-    - name: Build pyHiChi
-      shell: bash
-      run: |
-        export CMAKE_BUILD_PARALLEL_LEVEL=4
-        mkdir build_pyHiChi
-        cmake \
-            -A x64 \
-            -D gtest_force_shared_crt="ON" \
-            -D CMAKE_BUILD_TYPE=Release \
-            -D USE_TESTS="ON" -DUSE_PTESTS="OFF" \
-            -D BENCHMARK_ENABLE_TESTING=OFF \
-            -D RUN_HAVE_STD_REGEX=0 \
-            -D USE_OMP="ON" \
-            -D USE_FFTW="ON" \
-            -D FFTW_DIR=${PWD}/fftw_install \
-            -B ${PWD}/build_pyHiChi
-        cmake --build ${PWD}/build_pyHiChi --config Release
-    - name: Run tests
-      shell: bash
-      run: |
-        export OMP_NUM_THREADS=4
-        ${PWD}/build_pyHiChi/src/UnitTests/Release/tests.exe --gtest_repeat=10 --gtest_break_on_failure
+
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Install CMake 4.2
+        uses: jwlawson/actions-setup-cmake@v2
+        with:
+          cmake-version: '4.2'
+
+      - name: Show toolchain versions
+        shell: cmd
+        run: |
+          cmake --version
+          python3 --version
+
+      - name: Build pyHiChi
+        timeout-minutes: 60
+        shell: cmd
+        run: |
+          cd build
+          build_windows.bat /g "Visual Studio 18 2026" /openmp /fftw /tests /python python3 /j 1
+          cd ..
+
+      - name: Run unit tests
+        timeout-minutes: 60
+        shell: cmd
+        run: |
+          set OMP_NUM_THREADS=4
+          build\visual_studio\src\UnitTests\Release\tests.exe --gtest_repeat=10 --gtest_break_on_failure

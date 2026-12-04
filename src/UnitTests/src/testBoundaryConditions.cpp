@@ -155,7 +155,7 @@ typedef ::testing::Types <
 
 #endif
 
-TYPED_TEST_CASE(PeriodicBoundaryConditionTest, typesPeriodic);
+TYPED_TEST_SUITE(PeriodicBoundaryConditionTest, typesPeriodic);
 
 TYPED_TEST(PeriodicBoundaryConditionTest, PeriodicBoundaryConditionTest)
 {
@@ -213,7 +213,7 @@ public:
     ReflectBoundaryConditionTest() {
         this->fieldSolver->setReflectBoundaryConditions(this->axis);
 
-        for (int d = 0; d < 3; d++) {
+        for (int d = 1; d < 3; d++) {
             int dim = ((int)this->axis + d) % 3;
             if (dim < this->grid->dimensionality)
                 this->fieldSolver->setPeriodicalBoundaryConditions((CoordinateEnum)dim);
@@ -231,7 +231,7 @@ typedef ::testing::Types <
     TypeDefinitionsFieldTest<FDTD, 3, CoordinateEnum::z>
 > typesReflect;
 
-TYPED_TEST_CASE(ReflectBoundaryConditionTest, typesReflect);
+TYPED_TEST_SUITE(ReflectBoundaryConditionTest, typesReflect);
 
 TYPED_TEST(ReflectBoundaryConditionTest, MixedPeriodicAndReflectBoundaryConditionTest)
 {

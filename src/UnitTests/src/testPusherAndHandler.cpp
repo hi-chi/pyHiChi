@@ -8,14 +8,14 @@ class PusherTest : public SpeciesTest<SpeciesArrayType> {
 
 
 typedef ::testing::Types<
-    Species<Three, Electron, ParticleRepresentation_AoS>,
-    Species<Three, Positron, ParticleRepresentation_AoS>,
-    Species<Three, Proton, ParticleRepresentation_AoS>,
-    Species<Three, Electron, ParticleRepresentation_SoA>,
-    Species<Three, Positron, ParticleRepresentation_SoA>,
-    Species<Three, Proton, ParticleRepresentation_SoA>
+    Species<Dimension::Three, Electron, ParticleRepresentation_AoS>,
+    Species<Dimension::Three, Positron, ParticleRepresentation_AoS>,
+    Species<Dimension::Three, Proton, ParticleRepresentation_AoS>,
+    Species<Dimension::Three, Electron, ParticleRepresentation_SoA>,
+    Species<Dimension::Three, Positron, ParticleRepresentation_SoA>,
+    Species<Dimension::Three, Proton, ParticleRepresentation_SoA>
 > types;
-TYPED_TEST_CASE(PusherTest, types);
+TYPED_TEST_SUITE(PusherTest, types);
 
 TYPED_TEST(PusherTest, BorisPusherSaveEnergyForOneParticle)
 {

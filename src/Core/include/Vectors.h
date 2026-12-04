@@ -613,17 +613,17 @@ struct VectorTypeHelper {
 };
 
 template<typename T>
-struct VectorTypeHelper<One, T> {
+struct VectorTypeHelper<Dimension::One, T> {
     typedef Vector1<T> Type;
 };
 
 template<typename T>
-struct VectorTypeHelper<Two, T> {
+struct VectorTypeHelper<Dimension::Two, T> {
     typedef Vector2<T> Type;
 };
 
 template<typename T>
-struct VectorTypeHelper<Three, T> {
+struct VectorTypeHelper<Dimension::Three, T> {
     typedef Vector3<T> Type;
 };
 
@@ -742,18 +742,18 @@ struct OnesHelper {
 };
 
 template<typename T>
-struct OnesHelper<One, T> {
-    static typename VectorTypeHelper<One, T>::Type get() { return typename VectorTypeHelper<One, T>::Type(static_cast<T>(1)); }
+struct OnesHelper<Dimension::One, T> {
+    static typename VectorTypeHelper<Dimension::One, T>::Type get() { return typename VectorTypeHelper<Dimension::One, T>::Type(static_cast<T>(1)); }
 };
 
 template<typename T>
-struct OnesHelper<Two, T> {
-    static typename VectorTypeHelper<Two, T>::Type get() { return typename VectorTypeHelper<Two, T>::Type(static_cast<T>(1), static_cast<T>(1)); }
+struct OnesHelper<Dimension::Two, T> {
+    static typename VectorTypeHelper<Dimension::Two, T>::Type get() { return typename VectorTypeHelper<Dimension::Two, T>::Type(static_cast<T>(1), static_cast<T>(1)); }
 };
 
 template<typename T>
-struct OnesHelper<Three, T> {
-    static typename VectorTypeHelper<Three, T>::Type get() { return typename VectorTypeHelper<Three, T>::Type(static_cast<T>(1), static_cast<T>(1), static_cast<T>(1)); }
+struct OnesHelper<Dimension::Three, T> {
+    static typename VectorTypeHelper<Dimension::Three, T>::Type get() { return typename VectorTypeHelper<Dimension::Three, T>::Type(static_cast<T>(1), static_cast<T>(1), static_cast<T>(1)); }
 };
 
 template<Dimension dimension, typename T>

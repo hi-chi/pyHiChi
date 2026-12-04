@@ -185,12 +185,9 @@ public:
 
     FP fieldFunc(FP x, FP y, FP z) override {
         int axis0 = (int)this->axis;
-        int axis1 = (axis0 + 1) % 3;
-        int axis2 = (axis0 + 2) % 3;
 
         FP3 coord(x, y, z);
         FP3 a = this->pmlLeftEnd, b = this->pmlRightStart;
-        FP omega = 4.0;
 
         FP res = waveFunction(coord[axis0], a[axis0], b[axis0]);
         for (int d = 0; d < this->grid->dimensionality; d++)

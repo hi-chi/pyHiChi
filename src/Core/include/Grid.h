@@ -254,7 +254,7 @@ namespace pfc {
         FP3 origin;
         int dimensionality = 0;
 
-        ScalarField<Data> Ex, Ey, Ez, Bx, By, Bz, Jx, Jy, Jz;
+        ScalarField<Data> Bx, By, Bz, Ex, Ey, Ez, Jx, Jy, Jz;
 
         // 3d shifts of the field in the cell
         FP3 shiftBx, shiftBy, shiftBz, shiftEJx, shiftEJy, shiftEJz;
@@ -356,19 +356,19 @@ namespace pfc {
         numInternalCells(_numCells),
         numCells(numInternalCells + getNumExternalLeftCells() + getNumExternalRightCells()),
         sizeStorage(numCells),
-        Ex(numCells, sizeStorage), Ey(numCells, sizeStorage), Ez(numCells, sizeStorage),
+        origin(minCoords.x - steps.x * getNumExternalLeftCells().x,
+            minCoords.y - steps.y * getNumExternalLeftCells().y,
+            minCoords.z - steps.z * getNumExternalLeftCells().z),
+        dimensionality((_globalGridDims.x != 1) + (_globalGridDims.y != 1) + (_globalGridDims.z != 1)),
         Bx(numCells, sizeStorage), By(numCells, sizeStorage), Bz(numCells, sizeStorage),
+        Ex(numCells, sizeStorage), Ey(numCells, sizeStorage), Ez(numCells, sizeStorage),
         Jx(numCells, sizeStorage), Jy(numCells, sizeStorage), Jz(numCells, sizeStorage),
         shiftBx(FP3(0.5, 0, 0)* steps),
         shiftBy(FP3(0, 0.5, 0)* steps),
         shiftBz(FP3(0, 0, 0.5)* steps),
         shiftEJx(FP3(0, 0.5, 0.5)* steps),
         shiftEJy(FP3(0.5, 0, 0.5)* steps),
-        shiftEJz(FP3(0.5, 0.5, 0)* steps),
-        origin(minCoords.x - steps.x * getNumExternalLeftCells().x,
-            minCoords.y - steps.y * getNumExternalLeftCells().y,
-            minCoords.z - steps.z * getNumExternalLeftCells().z),
-        dimensionality((_globalGridDims.x != 1) + (_globalGridDims.y != 1) + (_globalGridDims.z != 1))
+        shiftEJz(FP3(0.5, 0.5, 0)* steps)
     {
         checkGridSizeAndOverlaps();
         setInterpolationType(InterpolationType::Interpolation_CIC);
@@ -382,6 +382,10 @@ namespace pfc {
         numInternalCells(_numInternalCells),
         numCells(numInternalCells + getNumExternalLeftCells() + getNumExternalRightCells()),
         sizeStorage(numCells),
+        origin(minCoords.x - steps.x * getNumExternalLeftCells().x,
+            minCoords.y - steps.y * getNumExternalLeftCells().y,
+            minCoords.z - steps.z * getNumExternalLeftCells().z),
+        dimensionality((_globalGridDims.x != 1) + (_globalGridDims.y != 1) + (_globalGridDims.z != 1)),
         Bx(numCells, sizeStorage), By(numCells, sizeStorage), Bz(numCells, sizeStorage),
         Ex(numCells, sizeStorage), Ey(numCells, sizeStorage), Ez(numCells, sizeStorage),
         Jx(numCells, sizeStorage), Jy(numCells, sizeStorage), Jz(numCells, sizeStorage),
@@ -390,11 +394,7 @@ namespace pfc {
         shiftBz(FP3(0, 0, 0)* steps),
         shiftEJx(FP3(0, 0, 0)* steps),
         shiftEJy(FP3(0, 0, 0)* steps),
-        shiftEJz(FP3(0, 0, 0)* steps),
-        origin(minCoords.x - steps.x * getNumExternalLeftCells().x,
-            minCoords.y - steps.y * getNumExternalLeftCells().y,
-            minCoords.z - steps.z * getNumExternalLeftCells().z),
-        dimensionality((_globalGridDims.x != 1) + (_globalGridDims.y != 1) + (_globalGridDims.z != 1))
+        shiftEJz(FP3(0, 0, 0)* steps)
     {
         checkGridSizeAndOverlaps();
         setInterpolationType(InterpolationType::Interpolation_CIC);
@@ -409,6 +409,8 @@ namespace pfc {
         numInternalCells(_numInternalCells),
         numCells(numInternalCells),
         sizeStorage(Int3(numCells.x, numCells.y, 2 * (numCells.z / 2 + 1))),
+        origin(minCoords),
+        dimensionality((_globalGridDims.x != 1) + (_globalGridDims.y != 1) + (_globalGridDims.z != 1)),
         Bx(numCells, sizeStorage), By(numCells, sizeStorage), Bz(numCells, sizeStorage),
         Ex(numCells, sizeStorage), Ey(numCells, sizeStorage), Ez(numCells, sizeStorage),
         Jx(numCells, sizeStorage), Jy(numCells, sizeStorage), Jz(numCells, sizeStorage),
@@ -417,9 +419,7 @@ namespace pfc {
         shiftBz(FP3(0, 0, 0)* steps),
         shiftEJx(FP3(0, 0, 0)* steps),
         shiftEJy(FP3(0, 0, 0)* steps),
-        shiftEJz(FP3(0, 0, 0)* steps),
-        origin(minCoords),
-        dimensionality((_globalGridDims.x != 1) + (_globalGridDims.y != 1) + (_globalGridDims.z != 1))
+        shiftEJz(FP3(0, 0, 0)* steps)
     {
         checkGridSizeAndOverlaps();
         setInterpolationType(InterpolationType::Interpolation_CIC);
@@ -433,6 +433,8 @@ namespace pfc {
         numInternalCells(_numInternalCells),
         numCells(numInternalCells),
         sizeStorage(Int3(numCells.x, numCells.y, 2 * (numCells.z / 2 + 1))),
+        origin(minCoords),
+        dimensionality((_globalGridDims.x != 1) + (_globalGridDims.y != 1) + (_globalGridDims.z != 1)),
         Bx(numCells, sizeStorage), By(numCells, sizeStorage), Bz(numCells, sizeStorage),
         Ex(numCells, sizeStorage), Ey(numCells, sizeStorage), Ez(numCells, sizeStorage),
         Jx(numCells, sizeStorage), Jy(numCells, sizeStorage), Jz(numCells, sizeStorage),
@@ -441,9 +443,7 @@ namespace pfc {
         shiftBz(FP3(0, 0, 0)* steps),
         shiftEJx(FP3(0, 0, 0)* steps),
         shiftEJy(FP3(0, 0, 0)* steps),
-        shiftEJz(FP3(0, 0, 0)* steps),
-        origin(minCoords),
-        dimensionality((_globalGridDims.x != 1) + (_globalGridDims.y != 1) + (_globalGridDims.z != 1))
+        shiftEJz(FP3(0, 0, 0)* steps)
     {
         checkGridSizeAndOverlaps();
         setInterpolationType(InterpolationType::Interpolation_CIC);
@@ -457,6 +457,8 @@ namespace pfc {
         numInternalCells(_numInternalCells),
         numCells(numInternalCells),
         sizeStorage(Int3(numCells.x, numCells.y, 2 * (numCells.z / 2 + 1))),
+        origin(minCoords),
+        dimensionality((_globalGridDims.x != 1) + (_globalGridDims.y != 1) + (_globalGridDims.z != 1)),
         Bx(numCells, sizeStorage), By(numCells, sizeStorage), Bz(numCells, sizeStorage),
         Ex(numCells, sizeStorage), Ey(numCells, sizeStorage), Ez(numCells, sizeStorage),
         Jx(numCells, sizeStorage), Jy(numCells, sizeStorage), Jz(numCells, sizeStorage),
@@ -465,9 +467,7 @@ namespace pfc {
         shiftBz(FP3(0, 0, 0)* steps),
         shiftEJx(FP3(0, 0, 0)* steps),
         shiftEJy(FP3(0, 0, 0)* steps),
-        shiftEJz(FP3(0, 0, 0)* steps),
-        origin(minCoords),
-        dimensionality((_globalGridDims.x != 1) + (_globalGridDims.y != 1) + (_globalGridDims.z != 1))
+        shiftEJz(FP3(0, 0, 0)* steps)
     {
         checkGridSizeAndOverlaps();
         setInterpolationType(InterpolationType::Interpolation_CIC);

@@ -25,35 +25,39 @@ Installing
 
 ### Dependencies
 
-- Python 3: `python` / `python3` and `python-dev` / `python3-dev` available
+- Python 3.9 or higher: `python` / `python3` and `python-dev` / `python3-dev` available
 - [`numba`](https://numba.pydata.org/)
-- [`CMake`](https://cmake.org/) 3.1 or higher
-- [`pybind11`](https://github.com/pybind/pybind11), comes as a submodule in this repository
-- [`fftw3`](http://www.fftw.org/), will be installed automatically in case it is not available
+- [`CMake`](https://cmake.org/) 4.2 or higher
+- [`pybind11`](https://github.com/pybind/pybind11) 3.1, comes as a submodule in this repository
+- [`fftw3`](http://www.fftw.org/) 3.3.10, will be installed automatically in case it is not available
 - Additionally to run our examples: [`numpy`](https://numpy.org/) and [`matplotlib`](https://matplotlib.org/)
 
-### On Linux
+### On Linux and macOS
 
-First, install the [dependencies](###Dependencies). To build the project one needs `gcc` or `icc` supporting C++11.
-Run `./build_linux.sh` with the following options:
+First, install the [dependencies](###Dependencies). To build the project one needs `gcc`, `clang` or `icx` supporting C++17.
+Run `./build_linux.sh` from the `build` directory with the following options:
 
-- `-openmp` to enable OpenMP support (recommended)
-- `-fftw` to enable FFTW support
-- `-python <path>` to use a non-standard path to Python
+- `--openmp` to enable OpenMP support (recommended for Linux)
+- `--fftw` to enable FFTW support
+- `--python=<path>` to use a non-standard path to Python
 
-After the installation, the binaries will appear in `../bin`. One needs to copy these files to the folder with the Python script to be executed. For example, one can use small tests from the folder `example-tests`. 
+A more detailed option description can be found by using the `-h` option.
+
+After the installation, the pyHiChi python module will appear in `./bin`. One can use small tests from the folder `example-tests`. 
 
 ### On Windows
 
-For the installation one needs a compiler with C++11 support, for example, Visual Studio 2015 or later.
-Run `build_windows.bat` with the following options:
+For the installation one needs a compiler with C++17 support, for example, Visual Studio 2018 or later.
+Run `build_windows.bat` from the `build` directory with the following options:
 
 - Windows-only: `/g <generator>` CMake generator name
 - `/openmp` to enable OpenMP support (recommended)
 - `/fftw` to enable FFTW support
 - `/python <path>` to use a non-standard path to Python
 
-After the installation, the binaries will appear in `../bin`. One needs to copy these files to the folder with the Python script to be executed. For example, one can use small tests from the folder `example-tests`. 
+A more detailed options description can be found by using the `/h` option.
+
+After the installation, the pyHiChi python module will appear in `./bin`. One can use small tests from the folder `example-tests`. 
 
 Documentation
 -------------

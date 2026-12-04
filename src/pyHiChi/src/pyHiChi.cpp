@@ -35,14 +35,6 @@
 namespace py = pybind11;
 using namespace pfc;
 
-
-std::vector<ParticleType> ParticleInfo::typesVector = { {constants::electronMass, constants::electronCharge},//electron
-                                    {constants::electronMass, -constants::electronCharge},//positron
-                                    {constants::protonMass, -constants::electronCharge},//proton
-                                    {constants::electronMass, 0.0 } };//photon
-const ParticleType* ParticleInfo::types = &ParticleInfo::typesVector[0];
-short ParticleInfo::numTypes = sizeParticleTypes;
-
 template <class QED, class Field>
 void processParticles(QED* self, Ensemble3d* particles,
     Field* field, FP timeStep, FP startTime, int N)
@@ -55,7 +47,7 @@ void processParticles(QED* self, Ensemble3d* particles,
 }
 
 
-PYBIND11_MODULE(pyHiChi, object) {
+PYBIND11_MODULE(_pyHiChi, object) {
 
     // ------------------- constants -------------------
 

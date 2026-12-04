@@ -1,7 +1,7 @@
 #pragma once
 #include <cstring>
 #include <vector>
-#include <omp.h>
+#include "macros.h"
 
 namespace pfc {
 

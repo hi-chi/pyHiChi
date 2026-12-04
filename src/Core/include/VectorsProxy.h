@@ -623,17 +623,17 @@ namespace pfc {
     };
 
     template<typename T>
-    struct ProxyVectorTypeHelper<One, T> {
+    struct ProxyVectorTypeHelper<Dimension::One, T> {
         typedef Vector1Proxy<T> Type;
     };
 
     template<typename T>
-    struct ProxyVectorTypeHelper<Two, T> {
+    struct ProxyVectorTypeHelper<Dimension::Two, T> {
         typedef Vector2Proxy<T> Type;
     };
 
     template<typename T>
-    struct ProxyVectorTypeHelper<Three, T> {
+    struct ProxyVectorTypeHelper<Dimension::Three, T> {
         typedef Vector3Proxy<T> Type;
     };
 
